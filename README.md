@@ -43,35 +43,7 @@ Tubes-matdis/
 └── README.md       # Dokumentasi proyek
 ```
 
----
 
-## Cara Kompilasi & Menjalankan
-
-### Menggunakan Terminal / Command Prompt (`g++`)
-1. Clone repositori ini:
-   ```bash
-   git clone <link-repositori-github-kalian>
-   cd Tubes-matdis
-   ```
-2. Kompilasi program:
-   ```bash
-   g++ -std=c++11 main.cpp -o plat_kendaraan
-   ```
-3. Jalankan program:
-   - **Windows:**
-     ```bash
-     plat_kendaraan.exe
-     ```
-   - **Linux / macOS:**
-     ```bash
-     ./plat_kendaraan
-     ```
-
-### Menggunakan IDE (Dev-C++ / Code::Blocks)
-1. Pastikan file `main.cpp`, `generator.h`, dan `validator.h` berada dalam satu folder yang sama.
-2. Buka `main.cpp` lalu jalankan **Compile & Run** (`F11` di Dev-C++ atau `F9` di Code::Blocks).
-
----
 
 ## Contoh Penggunaan
 
