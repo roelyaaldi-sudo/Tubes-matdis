@@ -1,3 +1,9 @@
+// =========================================================
+// File    : generator.h
+// Pembuat : Albariqi
+// Tugas   : Pembangkit huruf awal, angka genap, huruf akhir
+// =========================================================
+
 #ifndef GENERATOR_H
 #define GENERATOR_H
 
