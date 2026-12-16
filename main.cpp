@@ -1,6 +1,6 @@
 // =========================================================
 // File    : main.cpp
-// Peran   : Aldiva Roelya Padang
+// Pembuat   : Aldiva Roelya Padang
 // Tugas   : Alur utama program, input/output, integrasi modul
 // =========================================================
 
