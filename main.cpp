@@ -7,6 +7,7 @@
 #include <cctype>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -20,34 +21,68 @@ std::string hapusSpasiTepi(const std::string& teks) {
     return teks.substr(awal, akhir - awal + 1);
 }
 
-void ambilInputPengguna(std::string& hurufDepan, int& maxKombinasi) {
+bool adalahSemuaHuruf(const std::string& teks) {
+    if (teks.empty()) return false;
+    for (char c : teks) {
+        if (!std::isalpha(static_cast<unsigned char>(c))) return false;
+    }
+    return true;
+}
+
+bool adalahSemuaDigit(const std::string& teks) {
+    if (teks.empty()) return false;
+    for (char c : teks) {
+        if (!std::isdigit(static_cast<unsigned char>(c))) return false;
+    }
+    return true;
+}
+
+std::string keHurufBesar(const std::string& teks) {
+    std::string hasil;
+    hasil.reserve(teks.size());
+    for (char c : teks) {
+        hasil.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
+    }
+    return hasil;
+}
+
+void ambilInputPengguna(std::string& hurufDepan, std::string& angkaAwal, int& maxKombinasi) {
     std::string input;
 
-    // Input huruf awal (1-3 huruf, default "B")
+    // Input awalan plat: 1-3 huruf atau [1-3 huruf] [1-4 digit] (default "B")
     while (true) {
-        std::cout << "Masukkan huruf awal 1-3 huruf (Tekan Enter untuk default 'B'): ";
+        std::cout << "Masukkan awalan plat (contoh: B, BK, atau BK 47; Enter untuk default 'B'): ";
         std::getline(std::cin, input);
         input = hapusSpasiTepi(input);
 
         if (input.empty()) {
             hurufDepan = "B";
+            angkaAwal.clear();
             break;
         }
-        bool semuaHuruf = (input.length() >= 1 && input.length() <= 3);
-        for (char c : input) {
-            if (!std::isalpha(static_cast<unsigned char>(c))) {
-                semuaHuruf = false;
-                break;
-            }
+
+        std::istringstream iss(input);
+        std::vector<std::string> token;
+        std::string kata;
+        while (iss >> kata) {
+            token.push_back(kata);
         }
-        if (semuaHuruf) {
-            hurufDepan.clear();
-            for (char c : input) {
-                hurufDepan.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
-            }
+
+        if (token.size() == 1 && token[0].length() <= 3 && adalahSemuaHuruf(token[0])) {
+            hurufDepan = keHurufBesar(token[0]);
+            angkaAwal.clear();
             break;
         }
-        std::cout << "Input tidak valid! Masukkan 1-3 huruf alfabet (A-Z).\n";
+
+        if (token.size() == 2 &&
+            token[0].length() <= 3 && adalahSemuaHuruf(token[0]) &&
+            token[1].length() <= 4 && adalahSemuaDigit(token[1]) && token[1][0] != '0') {
+            hurufDepan = keHurufBesar(token[0]);
+            angkaAwal = token[1];
+            break;
+        }
+
+        std::cout << "Input tidak valid! Masukkan 1-3 huruf (misal: BK) atau huruf + angka (misal: BK 47).\n";
     }
 
     // Input jumlah maksimal kombinasi (default 50)
@@ -61,15 +96,7 @@ void ambilInputPengguna(std::string& hurufDepan, int& maxKombinasi) {
             break;
         }
 
-        bool semuaDigit = true;
-        for (char c : input) {
-            if (!std::isdigit(static_cast<unsigned char>(c))) {
-                semuaDigit = false;
-                break;
-            }
-        }
-
-        if (semuaDigit) {
+        if (adalahSemuaDigit(input)) {
             try {
                 int nilai = std::stoi(input);
                 if (nilai > 0) {
@@ -88,12 +115,13 @@ int main() {
     std::cout << "=== Program Generator Nomor Plat Kendaraan (C++) ===\n\n";
 
     std::string hurufDepan = "B";
+    std::string angkaAwal;
     int maxKombinasi = 50;
-    ambilInputPengguna(hurufDepan, maxKombinasi);
+    ambilInputPengguna(hurufDepan, angkaAwal, maxKombinasi);
 
     // 1. Panggil modul Albariqi (generator.h)
     std::vector<std::string> daftarAwal = buatHurufAwal(hurufDepan);
-    std::vector<std::string> daftarAngka = buatAngkaGenap();
+    std::vector<std::string> daftarAngka = buatAngkaGenap(angkaAwal);
     std::vector<std::string> daftarAkhir = buatHurufAkhir();
 
     // 2. Panggil modul Bayu (validator.h)
@@ -106,12 +134,17 @@ int main() {
     );
 
     // 3. Tampilkan hasil
+    std::string labelAwalan = angkaAwal.empty() ? hurufDepan : (hurufDepan + " " + angkaAwal);
     std::cout << "\nMenampilkan " << daftarPlat.size()
-              << " kombinasi plat valid (Awalan '" << hurufDepan << "'):\n";
+              << " kombinasi plat valid (Awalan '" << labelAwalan << "'):\n";
     std::cout << "---------------------------------------------\n";
 
-    for (size_t i = 0; i < daftarPlat.size(); ++i) {
-        std::cout << std::setw(2) << (i + 1) << ". " << daftarPlat[i] << "\n";
+    if (daftarPlat.empty()) {
+        std::cout << "Tidak ada kombinasi plat valid yang sesuai kriteria.\n";
+    } else {
+        for (size_t i = 0; i < daftarPlat.size(); ++i) {
+            std::cout << std::setw(2) << (i + 1) << ". " << daftarPlat[i] << "\n";
+        }
     }
 
     // Hapus tanda komentar di bawah jika ingin menampilkan hasil uji Bayu saat demo:

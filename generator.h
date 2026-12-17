@@ -44,10 +44,13 @@ inline std::vector<std::string> buatHurufAwal(char hurufDepan) {
     return buatHurufAwal(std::string(1, hurufDepan));
 }
 
-inline std::vector<std::string> buatAngkaGenap() {
+inline std::vector<std::string> buatAngkaGenap(const std::string& awalanAngka = "") {
     std::vector<std::string> hasil;
     for (int angka = 2; angka <= 9998; angka += 2) {
-        hasil.push_back(std::to_string(angka));
+        std::string teks = std::to_string(angka);
+        if (awalanAngka.empty() || teks.compare(0, awalanAngka.length(), awalanAngka) == 0) {
+            hasil.push_back(teks);
+        }
     }
     return hasil;
 }
