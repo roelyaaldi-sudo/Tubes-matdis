@@ -20,24 +20,34 @@ std::string hapusSpasiTepi(const std::string& teks) {
     return teks.substr(awal, akhir - awal + 1);
 }
 
-void ambilInputPengguna(char& hurufDepan, int& maxKombinasi) {
+void ambilInputPengguna(std::string& hurufDepan, int& maxKombinasi) {
     std::string input;
 
-    // Input huruf awal (default 'B')
+    // Input huruf awal (1-3 huruf, default "B")
     while (true) {
-        std::cout << "Masukkan huruf awal (Tekan Enter untuk default 'B'): ";
+        std::cout << "Masukkan huruf awal 1-3 huruf (Tekan Enter untuk default 'B'): ";
         std::getline(std::cin, input);
         input = hapusSpasiTepi(input);
 
         if (input.empty()) {
-            hurufDepan = 'B';
+            hurufDepan = "B";
             break;
         }
-        if (input.length() == 1 && std::isalpha(static_cast<unsigned char>(input[0]))) {
-            hurufDepan = static_cast<char>(std::toupper(static_cast<unsigned char>(input[0])));
+        bool semuaHuruf = (input.length() >= 1 && input.length() <= 3);
+        for (char c : input) {
+            if (!std::isalpha(static_cast<unsigned char>(c))) {
+                semuaHuruf = false;
+                break;
+            }
+        }
+        if (semuaHuruf) {
+            hurufDepan.clear();
+            for (char c : input) {
+                hurufDepan.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
+            }
             break;
         }
-        std::cout << "Input tidak valid! Masukkan tepat 1 huruf alfabet (A-Z).\n";
+        std::cout << "Input tidak valid! Masukkan 1-3 huruf alfabet (A-Z).\n";
     }
 
     // Input jumlah maksimal kombinasi (default 50)
@@ -77,7 +87,7 @@ void ambilInputPengguna(char& hurufDepan, int& maxKombinasi) {
 int main() {
     std::cout << "=== Program Generator Nomor Plat Kendaraan (C++) ===\n\n";
 
-    char hurufDepan = 'B';
+    std::string hurufDepan = "B";
     int maxKombinasi = 50;
     ambilInputPengguna(hurufDepan, maxKombinasi);
 

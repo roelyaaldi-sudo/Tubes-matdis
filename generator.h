@@ -14,23 +14,34 @@ inline bool adalahVokal(char c) {
     return c == 'A' || c == 'E' || c == 'I' || c == 'O' || c == 'U';
 }
 
-inline std::vector<std::string> buatHurufAwal(char hurufDepan) {
+inline std::vector<std::string> buatHurufAwal(const std::string& awalan) {
     std::vector<std::string> hasil;
-    std::string awal(1, hurufDepan);
-
-    hasil.push_back(awal);
-
-    for (char h2 = 'A'; h2 <= 'Z'; ++h2) {
-        hasil.push_back(awal + h2);
+    if (awalan.empty() || awalan.length() > 3) {
+        return hasil;
     }
 
-    for (char h2 = 'A'; h2 <= 'Z'; ++h2) {
+    hasil.push_back(awalan);
+
+    if (awalan.length() == 1) {
+        for (char h2 = 'A'; h2 <= 'Z'; ++h2) {
+            hasil.push_back(awalan + h2);
+        }
+        for (char h2 = 'A'; h2 <= 'Z'; ++h2) {
+            for (char h3 = 'A'; h3 <= 'Z'; ++h3) {
+                hasil.push_back(awalan + h2 + h3);
+            }
+        }
+    } else if (awalan.length() == 2) {
         for (char h3 = 'A'; h3 <= 'Z'; ++h3) {
-            hasil.push_back(awal + h2 + h3);
+            hasil.push_back(awalan + h3);
         }
     }
 
     return hasil;
+}
+
+inline std::vector<std::string> buatHurufAwal(char hurufDepan) {
+    return buatHurufAwal(std::string(1, hurufDepan));
 }
 
 inline std::vector<std::string> buatAngkaGenap() {

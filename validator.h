@@ -13,7 +13,7 @@
 #include <vector>
 #include "generator.h"
 
-inline bool cekValidPlat(const std::string& plat, char hurufDepan) {
+inline bool cekValidPlat(const std::string& plat, const std::string& awalan) {
     // Kriteria d: panjang total plat maksimal 10 karakter (termasuk spasi)
     if (plat.length() > 10) {
         return false;
@@ -32,8 +32,10 @@ inline bool cekValidPlat(const std::string& plat, char hurufDepan) {
     std::string angka = plat.substr(spasi1 + 1, spasi2 - spasi1 - 1);
     std::string akhir = plat.substr(spasi2 + 1);
 
-    // Validasi Huruf Awal (1-3 huruf besar, diawali hurufDepan)
-    if (awal.length() < 1 || awal.length() > 3 || awal[0] != hurufDepan) {
+    // Validasi Huruf Awal (1-3 huruf besar, diawali awalan)
+    if (awalan.empty() || awalan.length() > 3 ||
+        awal.length() < 1 || awal.length() > 3 ||
+        awal.compare(0, awalan.length(), awalan) != 0) {
         return false;
     }
     for (char c : awal) {
@@ -62,8 +64,12 @@ inline bool cekValidPlat(const std::string& plat, char hurufDepan) {
     return true;
 }
 
+inline bool cekValidPlat(const std::string& plat, char hurufDepan) {
+    return cekValidPlat(plat, std::string(1, hurufDepan));
+}
+
 inline std::vector<std::string> hasilkanKombinasiValid(
-    char hurufDepan,
+    const std::string& awalan,
     const std::vector<std::string>& daftarAwal,
     const std::vector<std::string>& daftarAngka,
     const std::vector<std::string>& daftarAkhir,
@@ -78,7 +84,7 @@ inline std::vector<std::string> hasilkanKombinasiValid(
         for (const std::string& angka : daftarAngka) {
             for (const std::string& akhir : daftarAkhir) {
                 std::string plat = awal + " " + angka + " " + akhir;
-                if (plat.length() <= 10 && cekValidPlat(plat, hurufDepan)) {
+                if (plat.length() <= 10 && cekValidPlat(plat, awalan)) {
                     hasil.push_back(plat);
                     if (static_cast<int>(hasil.size()) >= maxKombinasi) {
                         return hasil;
@@ -89,6 +95,22 @@ inline std::vector<std::string> hasilkanKombinasiValid(
     }
 
     return hasil;
+}
+
+inline std::vector<std::string> hasilkanKombinasiValid(
+    char hurufDepan,
+    const std::vector<std::string>& daftarAwal,
+    const std::vector<std::string>& daftarAngka,
+    const std::vector<std::string>& daftarAkhir,
+    int maxKombinasi
+) {
+    return hasilkanKombinasiValid(
+        std::string(1, hurufDepan),
+        daftarAwal,
+        daftarAngka,
+        daftarAkhir,
+        maxKombinasi
+    );
 }
 
 // Fungsi pengujian mandiri untuk demo QA oleh Bayu
